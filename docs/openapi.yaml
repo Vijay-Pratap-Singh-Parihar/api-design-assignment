@@ -1,0 +1,162 @@
+openapi: 3.1.1
+info:
+  title: Record Label API
+  version: 1.0.0
+  description: REST API for managing artists with pagination and basic auth.
+servers:
+  - url: http://localhost:4000
+security:
+  - basicAuth: []
+paths:
+  /artists:
+    get:
+      summary: List artists
+      description: Returns a paginated list of artists.
+      parameters:
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        "200":
+          description: Paginated artists list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  offset:
+                    type: integer
+                  limit:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Artist"
+        "400":
+          description: Invalid pagination inputs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      summary: Create artist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, genre, albumCount, username]
+              properties:
+                name:
+                  type: string
+                genre:
+                  type: string
+                albumCount:
+                  type: integer
+                  minimum: 0
+                username:
+                  type: string
+      responses:
+        "201":
+          description: Artist created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artist"
+        "400":
+          description: Invalid payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Duplicate username
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /artists/{artistname}:
+    get:
+      summary: Get artist by name
+      parameters:
+        - name: artistname
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Artist details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artist"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Artist not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+  schemas:
+    Artist:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+        genre:
+          type: string
+        albumCount:
+          type: integer
+        username:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      properties:
+        message:
+          type: string

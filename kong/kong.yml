@@ -1,0 +1,19 @@
+_format_version: "3.0"
+
+services:
+  - name: node-backend
+    url: http://host.docker.internal:4000
+    routes:
+      - name: node-backend-route
+        paths:
+          - /api
+        strip_path: true
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 100
+          policy: local
+      - name: request-size-limiting
+        config:
+          allowed_payload_size: 2
+          size_unit: megabytes
